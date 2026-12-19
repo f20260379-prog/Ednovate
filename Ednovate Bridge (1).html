@@ -1,0 +1,784 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ednovate Bridge</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: cinematic WebGL intro -> dark login gate -> single-page site (hero, problem, pathways, trust engine, market, roadmap, team). Palette lifted from the pitch deck. */
+:root{
+  --night:#18163A; --night2:#242243; --night-ink:#EFECE8; --night-muted:#A9A6C4;
+  --bg:#18163A; --bg2:#201E45; --bg3:#2A2853; --ink:#EFECE8; --muted:#B1AECB; --line:rgba(239,236,232,.14);
+  --amber:#F4B942; --orange:#E05A2B; --green:#34D399; --violet:#A78BFA;
+  --amber-t:#F4B942; --orange-t:#FF8A5C; --green-t:#34D399; --on-accent:#18163A;
+  --display:'Fraunces',Georgia,serif; --body:'Plus Jakarta Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#EFECE8; --bg2:#FFFFFF; --bg3:#E4DECB; --ink:#18163A; --muted:#4A4766; --line:rgba(24,22,58,.16);
+  --amber-t:#8A5A00; --orange-t:#B63F14; --green-t:#0B7352; color-scheme:light;}}
+:root[data-theme="light"]{
+  --bg:#EFECE8; --bg2:#FFFFFF; --bg3:#E4DECB; --ink:#18163A; --muted:#4A4766; --line:rgba(24,22,58,.16);
+  --amber-t:#8A5A00; --orange-t:#B63F14; --green-t:#0B7352; color-scheme:light;}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:200;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:0;border-radius:999px;padding:.8rem 1.4rem;font-weight:700;background:var(--amber);color:var(--on-accent);text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}
+
+/* ---------- Intro ---------- */
+#intro{position:fixed;inset:0;z-index:100;background:var(--night);color:var(--night-ink);overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(10,9,30,.7) 100%)}
+.cap{position:absolute;left:0;right:0;bottom:16%;text-align:center;padding:0 max(16px,env(safe-area-inset-left,0px));opacity:0;transform:translateY(14px);transition:opacity .8s,transform .8s;pointer-events:none}
+.cap.on{opacity:1;transform:none}
+.cap h2{font-size:clamp(1.6rem,4.6vw,3.2rem);font-weight:500}
+.cap p{color:var(--night-muted);margin-top:.6rem;font-size:clamp(.9rem,1.8vw,1.1rem)}
+.cap .big{color:var(--amber)}
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:clamp(64px,13vh,140px)!important;text-align:center;gap:1rem;opacity:0;transition:opacity 1.2s;pointer-events:none;padding:0 16px}
+.title.on{opacity:1}
+.title.on .btn{pointer-events:auto}
+.title h1{font-size:clamp(3.6rem,14vw,9rem);font-weight:700;letter-spacing:-.02em;text-shadow:0 0 60px rgba(224,90,43,.55)}
+.title .tag{color:var(--amber);font-family:var(--mono);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem}
+.title .sub{color:var(--night-muted);max-width:34ch}
+#skip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:3;background:rgba(255,255,255,.08);color:var(--night-ink);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:.45rem 1rem;font-size:.8rem}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,var(--amber),var(--orange),var(--green))}
+.brandmini{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));z-index:3;font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--night-muted)}
+
+/* ---------- Login ---------- */
+#login{position:fixed;inset:0;z-index:90;background:var(--night);color:var(--night-ink);overflow:auto;display:grid;grid-template-columns:1.1fr 1fr}
+.l-art{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:max(32px,calc(env(safe-area-inset-top,0px) + 24px)) 48px 40px max(32px,env(safe-area-inset-left,0px));background:radial-gradient(ellipse at 30% 40%,#2c2a63 0,var(--night) 65%);overflow:hidden;min-height:100%}
+.l-art h2{font-size:clamp(2rem,3.6vw,3.2rem);font-weight:500;max-width:14ch}
+.l-art h2 em{color:var(--amber);font-style:italic}
+.l-art svg{width:100%;max-width:520px;margin:2rem 0}
+.l-art ul{list-style:none;padding:0;margin:0;display:flex;gap:.6rem;flex-wrap:wrap}
+.l-art li{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:.3rem .85rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.l-form{display:flex;align-items:center;justify-content:center;padding:max(32px,calc(env(safe-area-inset-top,0px) + 24px)) max(24px,env(safe-area-inset-right,0px)) 32px 24px}
+.card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:1.1rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px}
+.tabs button{background:none;border:0;color:var(--night-muted);padding:.6rem;border-radius:999px;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--night-ink);color:var(--night)}
+.card h3{font-size:2rem;font-weight:500}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.field label,.roles legend{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--night-muted)}
+.field input{background:var(--night2);border:1px solid rgba(255,255,255,.18);border-radius:12px;color:var(--night-ink);padding:.8rem 1rem;font:inherit}
+.roles{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.roles legend{grid-column:1/-1;margin-bottom:.4rem;padding:0}
+.roles label{position:relative}
+.roles input{position:absolute;opacity:0;inset:0}
+.roles span{display:block;text-align:center;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:.6rem .3rem;font-size:.82rem;font-weight:600;background:var(--night2);cursor:pointer}
+.roles input:checked+span{border-color:var(--amber);color:var(--amber);background:rgba(244,185,66,.1)}
+.roles input:focus-visible+span{outline:2px solid var(--amber);outline-offset:2px}
+.err{color:#FF9E7A;font-size:.85rem;min-height:1.2em}
+.note{color:var(--night-muted);font-size:.78rem}
+.guest{background:none;border:0;color:var(--night-muted);text-decoration:underline;align-self:center}
+#login .btn{justify-content:center;width:100%}
+@media(max-width:820px){#login{grid-template-columns:1fr}.l-art{min-height:auto;padding-bottom:8px}.l-art svg{display:none}.l-art h2{max-width:none}.l-art ul{display:none}}
+
+/* ---------- Site (product) ---------- */
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:1.4rem;min-height:60px}
+.logo{font-family:var(--display);font-weight:700;font-size:1.3rem;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--orange);box-shadow:0 0 14px var(--orange)}
+.nav nav{display:flex;gap:1.2rem;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav nav a{font-size:.86rem;text-decoration:none;color:var(--muted);white-space:nowrap;font-weight:600}
+.nav nav a:hover{color:var(--ink)}
+.user{display:flex;align-items:center;gap:.6rem;font-size:.82rem;white-space:nowrap}
+.user button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.3rem .8rem}
+@media(max-width:860px){.nav nav{display:none}.user{margin-left:auto}}
+
+section{padding-block:4.5rem}
+.eyebrow{color:var(--orange-t);margin-bottom:.9rem;display:block}
+.h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:500;max-width:22ch}
+.lead{color:var(--muted);max-width:60ch;margin-top:1rem;font-size:1.05rem}
+.alt{background:var(--bg2)}
+
+.hero{padding-block:3.5rem 4.5rem}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center}
+.hero h1{font-size:clamp(2.6rem,6.2vw,4.8rem);font-weight:700;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--orange-t)}
+.hero .lead{font-size:1.15rem}
+.hello{display:inline-block;margin-bottom:1.1rem;color:var(--green-t)}
+.search{display:grid;grid-template-columns:1.2fr 1fr auto;gap:.6rem;margin-top:1.8rem;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:.6rem}
+.search select,.sel{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:.75rem .9rem;font:inherit;min-width:0;width:100%}
+.search .btn{justify-content:center;border-radius:12px}
+.hint{color:var(--muted);font-size:.82rem;margin-top:.8rem}
+.heroart{background:var(--night);border-radius:24px;padding:1rem;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
+.heroart svg{width:100%;display:block}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.flow{stroke-dasharray:6 8;animation:dash 2s linear infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.core{transform-origin:260px 150px;animation:pulse 2.4s ease-in-out infinite}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.search{grid-template-columns:1fr}}
+
+.grid{display:grid;gap:1.2rem;margin-top:2.2rem}
+.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:1.5rem;min-width:0}
+.alt .tile{background:var(--bg)}
+.tile h3{font-size:1.3rem;margin-bottom:.5rem;font-weight:500}
+.tile p{color:var(--muted);font-size:.95rem}
+.tile .n{font-family:var(--mono);font-size:.72rem;color:var(--amber-t);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:.8rem}
+.tile.usp{background:var(--night);color:var(--night-ink);border-color:transparent}
+.tile.usp p{color:var(--night-muted)}
+.tile.usp .n{color:var(--amber)}
+.path{text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:.2rem;transition:transform .15s}
+.path:hover{transform:translateY(-3px)}
+.path .go{margin-top:1rem;font-weight:700;font-size:.9rem;color:var(--amber-t)}
+.tile.usp .go{color:var(--amber)}
+.star{color:var(--amber);margin-right:.2rem}
+
+/* directory */
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:2rem}
+.fchips{display:flex;gap:.5rem;flex-wrap:wrap}
+.fchips button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem;font-weight:600;font-size:.88rem}
+.fchips button[aria-pressed="true"]{background:var(--amber);color:var(--on-accent);border-color:var(--amber)}
+.filters .sel{width:auto;min-width:150px}
+.filters input.sel{min-width:200px}
+.count{color:var(--muted);font-size:.85rem;margin-top:1rem}
+.eds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem;margin-top:1.2rem}
+.ed{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:1.3rem;display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.ed-top{display:flex;gap:.9rem;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--on-accent);flex:none}
+.ed h3{font-size:1.15rem;font-weight:600;font-family:var(--body)}
+.ed .cr{color:var(--muted);font-size:.84rem}
+.kind{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-t)}
+.tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.tags span{border:1px solid var(--line);border-radius:999px;padding:.15rem .65rem;font-size:.78rem}
+.vb{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.76rem;color:var(--green-t);font-weight:600}
+.vb span::before{content:"✓ "}
+.ed-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;gap:.6rem;flex-wrap:wrap}
+.price b{font-family:var(--display);font-size:1.5rem}
+.price small{color:var(--muted)}
+.ed .btn{padding:.55rem 1.1rem;font-size:.88rem}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:2rem;text-align:center;color:var(--muted);margin-top:1.2rem}
+.empty .btn{margin-top:1rem}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.2rem;margin-top:2.2rem;counter-reset:s}
+.step{border-top:3px solid var(--amber);padding-top:1rem;counter-increment:s}
+.step:nth-child(2){border-color:var(--orange)}.step:nth-child(3){border-color:var(--violet)}.step:nth-child(4){border-color:var(--green)}.step:nth-child(5){border-color:var(--amber)}
+.step::before{content:"Step " counter(s);font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.step h3{font-size:1.15rem;font-weight:600;font-family:var(--body);margin-block:.3rem .3rem}
+.step p{color:var(--muted);font-size:.9rem}
+
+/* safety */
+.ck{width:26px;height:26px;border-radius:50%;background:var(--green);color:var(--on-accent);display:grid;place-items:center;font-weight:700;font-size:.85rem;margin-bottom:.8rem}
+.ctx{margin-top:2rem;border-left:3px solid var(--orange);padding-left:1rem;color:var(--muted);max-width:70ch;font-size:.95rem}
+.ctx b{color:var(--ink)}
+
+/* teach */
+.teach{display:grid;grid-template-columns:1.1fr 1fr;gap:1.5rem;margin-top:2.2rem;align-items:start}
+@media(max-width:900px){.teach{grid-template-columns:1fr}}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:1.5rem;min-width:0}
+.panel h3{font-size:1.3rem;font-weight:500;margin-bottom:.3rem}
+.panel .sub{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+.vstep{display:flex;gap:.9rem;align-items:center;padding:.8rem 0;border-top:1px solid var(--line)}
+.vstep:first-of-type{border-top:0}
+.vstep .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;font-weight:700;flex:none}
+.vstep[data-s="1"] .dot{border-color:var(--amber);color:var(--amber-t)}
+.vstep[data-s="2"] .dot{background:var(--green);border-color:var(--green);color:var(--on-accent)}
+.vstep div{flex:1;min-width:0}
+.vstep b{display:block;font-size:.95rem}
+.vstep small{color:var(--muted)}
+.vstep button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.35rem .9rem;font-size:.82rem;font-weight:600}
+.vstep[data-s="2"] button{display:none}
+.bar2{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:.4rem 0 1rem}
+.bar2 i{display:block;height:100%;background:var(--green);transition:width .4s}
+.live{background:rgba(52,211,153,.15);border:1px solid var(--green);color:var(--ink);border-radius:12px;padding:.7rem 1rem;font-size:.9rem;margin-top:1rem}
+.calc label{display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;margin-top:1rem}
+.calc input[type=range]{width:100%;accent-color:var(--orange)}
+.res{margin-top:1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.res div{background:var(--bg2);border-radius:12px;padding:.9rem}
+.res small{color:var(--muted);display:block;font-size:.78rem}
+.res b{font-family:var(--display);font-size:1.5rem}
+.res .wide{grid-column:1/-1;background:var(--night);color:var(--night-ink)}
+.res .wide small{color:var(--night-muted)}
+.res .wide b{color:var(--amber)}
+.fine{color:var(--muted);font-size:.8rem;margin-top:1rem}
+
+/* sessions */
+.srow{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:1rem 1.2rem;margin-top:.9rem}
+.srow .info{min-width:0}
+.srow b{display:block}
+.srow small{color:var(--muted)}
+.pill2{display:inline-block;border-radius:999px;padding:.15rem .7rem;font-size:.74rem;font-weight:700;margin-top:.3rem}
+.pill2.esc{background:rgba(244,185,66,.2);color:var(--amber-t)}
+.pill2.done{background:rgba(52,211,153,.2);color:var(--green-t)}
+.srow .act{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.srow .act button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.35rem .9rem;font-size:.82rem;font-weight:600}
+.stars button{border:0!important;padding:.1rem!important;font-size:1.2rem!important;color:var(--amber)!important}
+@media(max-width:640px){.srow{grid-template-columns:auto 1fr}.srow .act{grid-column:1/-1;justify-content:flex-start}}
+
+details{border-top:1px solid var(--line);padding:1rem 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{font-weight:700;cursor:pointer}
+details p{color:var(--muted);margin-top:.6rem;max-width:70ch}
+.faq{margin-top:2rem}
+
+/* modal + toast */
+.scrim{position:fixed;inset:0;z-index:150;background:rgba(10,9,30,.7);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:1.6rem;width:100%;max-width:480px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:1rem}
+.modal h3{font-size:1.6rem;font-weight:500}
+.modal .lbl{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;display:block}
+.chipset{display:flex;gap:.5rem;flex-wrap:wrap}
+.chipset button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:.55rem .9rem;font-weight:600;font-size:.88rem}
+.chipset button[aria-pressed="true"]{border-color:var(--amber);background:rgba(244,185,66,.15);color:var(--amber-t)}
+.bill{background:var(--bg);border-radius:12px;padding:1rem;font-size:.9rem;display:flex;flex-direction:column;gap:.4rem}
+.bill div{display:flex;justify-content:space-between;gap:1rem}
+.bill .tot{border-top:1px solid var(--line);padding-top:.5rem;font-weight:700}
+.mact{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:999px;font-weight:600;font-size:.9rem;z-index:300;max-width:calc(100% - 32px)}
+
+footer{padding-block:2.5rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+footer button{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0}
+@media(prefers-reduced-motion:reduce){.flow,.core{animation:none}.cap,.title{transition:none}}
+</style>
+
+<!-- ============ INTRO ============ -->
+<div id="intro" aria-label="Ednovate intro animation">
+  <canvas id="cv"></canvas>
+  <div class="vig"></div>
+  <div class="brandmini">Ednovate · PIEDS Pitch 2026</div>
+  <button id="skip" type="button">Skip intro</button>
+  <div class="cap" id="c1"><h2><span class="big">16,276</span> coaching complaints in 2023–24</h2><p>Up 3.4× in two years. Fees paid upfront, quality unchecked.</p></div>
+  <div class="cap" id="c2"><h2>Learners on one side. Educators on the other.</h2><p>Nothing verified in between.</p></div>
+  <div class="cap" id="c3"><h2>One verified bridge</h2><p>Tutors, peer mentors and first-time teachers, checked before they teach.</p></div>
+  <div class="title" id="ct"><span class="tag">education + innovate</span><h1>Ednovate</h1><p class="sub">The verified bridge between Indian learners, peer mentors and aspiring teachers.</p><button class="btn" id="enter" type="button">Enter</button></div>
+  <div id="bar"></div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" hidden>
+  <div class="l-art">
+    <span class="mono" style="color:var(--amber)">Team Ednovate</span>
+    <div>
+      <h2>Students building for <em>students.</em></h2>
+      <svg viewBox="0 0 520 220" role="img" aria-label="Students connected to educators through the Ednovate Bridge">
+        <path class="flow" d="M90 110 Q260 -10 430 110" fill="none" stroke="#F4B942" stroke-width="2"/>
+        <path class="flow" d="M90 110 Q260 230 430 110" fill="none" stroke="#34D399" stroke-width="2"/>
+        <line class="flow" x1="90" y1="110" x2="430" y2="110" stroke="#A78BFA" stroke-width="2"/>
+        <circle cx="90" cy="110" r="38" fill="#F4B942"/><text x="90" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#18163A">Students</text>
+        <circle cx="430" cy="110" r="38" fill="#34D399"/><text x="430" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#18163A">Educators</text>
+        <circle cx="260" cy="110" r="30" fill="#E05A2B" style="filter:drop-shadow(0 0 14px #E05A2B)"/><path d="M250 112l22-10-8 22-3-9z" fill="#fff"/>
+      </svg>
+    </div>
+    <ul><li>Verified tutors</li><li>Knowledge transfer</li><li>Teach &amp; grow</li></ul>
+  </div>
+  <div class="l-form">
+    <form class="card" id="lf" novalidate>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabin" aria-selected="true">Log in</button>
+        <button type="button" role="tab" id="tabup" aria-selected="false">Sign up</button>
+      </div>
+      <h3 id="ltitle">Welcome back</h3>
+      <div class="field" id="fname" hidden><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Aarav Sharma"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@college.edu"></div>
+      <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      <fieldset class="roles" id="froles" hidden>
+        <legend>I want to</legend>
+        <label><input type="radio" name="role" value="learner" checked><span>Learn</span></label>
+        <label><input type="radio" name="role" value="mentor"><span>Mentor</span></label>
+        <label><input type="radio" name="role" value="teacher"><span>Teach</span></label>
+      </fieldset>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn" type="submit" id="lsub">Log in</button>
+      <button class="guest" type="button" id="guest">Continue as guest</button>
+      <p class="note">Demo sign-in. Accounts stay in this browser only and no data is sent anywhere.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ============ SITE ============ -->
+<div id="site" hidden>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#top"><i></i>Ednovate</a>
+  <nav>
+    <a href="#find">Find educators</a><a href="#how">How it works</a><a href="#safety">Safety</a><a href="#teach">Teach</a><a href="#sessions">My sessions</a>
+  </nav>
+  <div class="user"><span id="uchip"></span><button id="logout" type="button">Log out</button></div>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="mono hello" id="hello"></span>
+    <h1>Learn from someone <em>verified.</em></h1>
+    <p class="lead">Find tutors, college seniors who cracked the exam you are preparing for, and new teachers taking supervised first classes. Pay per session. Your money stays in escrow until the class is done.</p>
+    <form class="search" id="hsearch">
+      <select id="hsub" aria-label="Subject"><option value="all">Any subject</option></select>
+      <select id="hmode" aria-label="Mode"><option value="all">Any mode</option><option value="online">Online</option><option value="local">Local</option></select>
+      <button class="btn" type="submit">Find educators</button>
+    </form>
+    <p class="hint">Trial a class first. No fees locked in for months.</p>
+  </div>
+  <div class="heroart">
+    <svg viewBox="0 0 520 300" role="img" aria-label="Students and educators linked by the Ednovate Bridge">
+      <path class="flow" d="M105 170 Q260 20 415 170" fill="none" stroke="#F4B942" stroke-width="2"/>
+      <path class="flow" d="M105 170 Q260 300 415 170" fill="none" stroke="#34D399" stroke-width="2"/>
+      <line x1="105" y1="170" x2="415" y2="170" stroke="#4A4766" stroke-width="2"/>
+      <g class="core"><circle cx="260" cy="150" r="46" fill="#E05A2B" style="filter:drop-shadow(0 0 22px #E05A2B)"/><path d="M243 154l36-16-13 36-5-14z" fill="#fff"/></g>
+      <text x="260" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#E05A2B">Ednovate Bridge</text>
+      <circle cx="105" cy="170" r="42" fill="#F4B942"/><text x="105" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#18163A">Students</text>
+      <circle cx="415" cy="170" r="42" fill="#34D399"/><text x="415" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#18163A">Educators</text>
+      <circle cx="270" cy="75" r="14" fill="#34D399"/><path d="M263 75l5 5 9-10" stroke="#18163A" stroke-width="2.5" fill="none"/>
+    </svg>
+  </div>
+</div></section>
+
+<section class="alt" style="padding-block:3.5rem"><div class="wrap">
+  <span class="mono eyebrow">Pick your pathway</span>
+  <h2 class="h2">Three ways to learn or teach</h2>
+  <div class="grid g3">
+    <button class="tile path" type="button" data-kind="tutor"><span class="n">Core marketplace</span><h3>Find a verified tutor</h3><p>Local or online tutors with escrow payments.</p><span class="go">Browse tutors →</span></button>
+    <button class="tile path usp" type="button" data-kind="senior"><span class="n"><span class="star">★</span>Knowledge transfer</span><h3>Learn from seniors</h3><p>College toppers and JEE / NEET qualifiers mentor juniors and exam aspirants.</p><span class="go">Meet senior mentors →</span></button>
+    <button class="tile path usp" type="button" data-kind="new"><span class="n"><span class="star">★</span>Teach &amp; grow</span><h3>Launch new teachers</h3><p>B.Ed graduates and first-time teachers run supervised first classes with verified credentials.</p><span class="go">See new teachers →</span></button>
+  </div>
+</div></section>
+
+<section id="find"><div class="wrap">
+  <span class="mono eyebrow">Find educators</span>
+  <h2 class="h2">Every listing is verified before you see it</h2>
+  <div class="filters">
+    <div class="fchips" id="kindchips" role="group" aria-label="Educator type">
+      <button type="button" data-k="all" aria-pressed="true">All</button>
+      <button type="button" data-k="tutor" aria-pressed="false">Tutors</button>
+      <button type="button" data-k="senior" aria-pressed="false">Senior mentors</button>
+      <button type="button" data-k="new" aria-pressed="false">New teachers</button>
+    </div>
+    <select class="sel" id="fsub" aria-label="Subject"><option value="all">Any subject</option></select>
+    <select class="sel" id="fmode" aria-label="Mode"><option value="all">Any mode</option><option value="online">Online</option><option value="local">Local</option></select>
+    <input class="sel" id="fq" type="search" placeholder="Search name or college" aria-label="Search">
+  </div>
+  <p class="count" id="count"></p>
+  <div class="eds" id="eds"></div>
+</div></section>
+
+<section id="how" class="alt"><div class="wrap">
+  <span class="mono eyebrow">How it works</span>
+  <h2 class="h2">From search to review in five steps</h2>
+  <div class="steps">
+    <div class="step"><h3>Search</h3><p>Filter by subject, exam, mode and who you want to learn from.</p></div>
+    <div class="step"><h3>Pick a time</h3><p>Choose a slot that fits around school and travel. No back-and-forth.</p></div>
+    <div class="step"><h3>Pay into escrow</h3><p>You pay for one session. The money is held, not sent.</p></div>
+    <div class="step"><h3>Attend the class</h3><p>Learn online or locally. Contacts stay masked for minors.</p></div>
+    <div class="step"><h3>Release and review</h3><p>The educator is paid after the class. Only attendees can leave reviews.</p></div>
+  </div>
+</div></section>
+
+<section id="safety"><div class="wrap">
+  <span class="mono eyebrow">Trust and safety</span>
+  <h2 class="h2">Four checks stand between a profile and a listing</h2>
+  <div class="grid g4">
+    <div class="tile"><div class="ck">✓</div><h3>Identity KYC</h3><p>Government ID plus a live selfie.</p></div>
+    <div class="tile"><div class="ck">✓</div><h3>Credential audit</h3><p>We check degrees, college IDs and scorecards.</p></div>
+    <div class="tile"><div class="ck">✓</div><h3>Demo screening</h3><p>A recorded sample class is reviewed before the profile goes live.</p></div>
+    <div class="tile"><div class="ck">✓</div><h3>Minor safety</h3><p>Masked contacts, escrow payments and a 48-hour response SLA on reports.</p></div>
+  </div>
+  <p class="ctx"><b>Why this matters.</b> Coaching complaints on the National Consumer Helpline grew 3.4× in two years, from 4,815 in 2021–22 to 16,276 in 2023–24. Most involved fees paid months ahead for classes that did not deliver.</p>
+</div></section>
+
+<section id="teach" class="alt"><div class="wrap">
+  <span class="mono eyebrow">For educators</span>
+  <h2 class="h2">Teach on Ednovate. Listing is free.</h2>
+  <p class="lead">You pay 15% only after a class is completed, so you keep 85%. Seniors, tutors and first-time teachers all start the same way: get verified, then take bookings.</p>
+  <div class="teach">
+    <div class="panel" id="vpanel">
+      <h3>Get verified</h3>
+      <p class="sub">Demo: each button simulates the review step.</p>
+      <div class="bar2"><i id="vbar" style="width:0%"></i></div>
+      <div id="vsteps"></div>
+      <div class="live" id="vlive" hidden>Your profile is live. Learners can now book trial classes with you.</div>
+    </div>
+    <div class="panel calc">
+      <h3>What you keep</h3>
+      <p class="sub">Estimate your earnings from completed sessions.</p>
+      <label for="cp">Price per session <output id="cpv">₹300</output></label>
+      <input id="cp" type="range" min="100" max="1500" step="50" value="300">
+      <label for="cs">Sessions per week <output id="csv">6</output></label>
+      <input id="cs" type="range" min="1" max="30" step="1" value="6">
+      <div class="res">
+        <div><small>You keep per session</small><b id="r1">₹255</b></div>
+        <div><small>Ednovate fee (15%)</small><b id="r2">₹45</b></div>
+        <div class="wide"><small>Estimated monthly earnings</small><b id="r3">₹0</b></div>
+      </div>
+      <p class="fine">Based on about 4.3 weeks a month. Optional Tutor Pro is ₹499 a month for analytics and priority tools.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="sessions"><div class="wrap">
+  <span class="mono eyebrow">My sessions</span>
+  <h2 class="h2">Your booked classes</h2>
+  <div id="slist"></div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <span class="mono eyebrow">Questions</span>
+  <h2 class="h2">Before you book</h2>
+  <div class="faq">
+    <details><summary>When does the educator get paid?</summary><p>After the class is completed. Until then your payment sits in escrow.</p></details>
+    <details><summary>Do I have to pay for months in advance?</summary><p>No. You pay per session, and you can start with a trial class.</p></details>
+    <details><summary>Who can leave a review?</summary><p>Only learners who attended a class. Reviews are tied to a completed session.</p></details>
+    <details><summary>Are minors safe on the platform?</summary><p>Contact details are masked, payments go through escrow and reports get a response within 48 hours.</p></details>
+    <details><summary>Where is Ednovate available?</summary><p>We start with BITS Pilani and nearby schools, then Jaipur and Kota. Online classes work from anywhere.</p></details>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Ednovate · education + innovate · Built by Atharva Bansal, Mayank Madhur Jena, Naman Jain, Manan Surana and Unnabh Bhalla.</span><button id="replay" type="button">Replay intro</button></div></footer>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <h3 id="mtitle">Book a trial class</h3>
+    <div id="mwho" class="cr"></div>
+    <div><span class="lbl">Day</span><div class="chipset" id="mdays"></div></div>
+    <div><span class="lbl">Time</span><div class="chipset" id="mtimes"></div></div>
+    <div class="bill">
+      <div><span>One session</span><span id="bp">₹300</span></div>
+      <div><span>Held in escrow until class ends</span><span>✓</span></div>
+      <div class="tot"><span>You pay today</span><span id="bt">₹300</span></div>
+    </div>
+    <div class="err" id="merr" role="alert"></div>
+    <div class="mact"><button class="btn ghost" type="button" id="mcancel">Cancel</button><button class="btn" type="button" id="mgo">Pay into escrow</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- storage (try/catch, memory fallback) ---------- */
+const mem={};
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},
+  del(k){try{localStorage.removeItem(k)}catch(e){delete mem[k]}}
+};
+const accounts=()=>{try{return JSON.parse(store.get('ednovate.accounts')||'[]')}catch(e){return []}};
+const session=()=>{try{return JSON.parse(store.get('ednovate.session')||'null')}catch(e){return null}};
+
+async function hash(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ednovate:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h}
+}
+
+/* ---------- views ---------- */
+function show(view){
+  $('#intro').hidden=view!=='intro';
+  $('#login').hidden=view!=='login';
+  $('#site').hidden=view!=='site';
+  document.documentElement.style.overflow=(view==='site')?'':'hidden';
+  document.body.style.overflow=(view==='site')?'':'hidden';
+  if(view==='site')window.scrollTo(0,0);
+}
+function enterSite(s){
+  const name=(s&&s.name)||'Guest';
+  $('#uchip').textContent=name;
+  $('#hello').textContent=s&&s.role?('Welcome, '+name.split(' ')[0]+' · '+({learner:'Learner',mentor:'Peer mentor',teacher:'Educator'}[s.role]||'')):'Welcome, guest';
+  show('site');
+}
+function afterIntro(){
+  const s=session();
+  if(s){enterSite(s)}else{show('login');}
+}
+
+/* ---------- login ---------- */
+let mode='in';
+function setMode(m){
+  mode=m;
+  $('#tabin').setAttribute('aria-selected',m==='in');$('#tabup').setAttribute('aria-selected',m==='up');
+  $('#fname').hidden=m==='in';$('#froles').hidden=m==='in';
+  $('#ltitle').textContent=m==='in'?'Welcome back':'Join the bridge';
+  $('#lsub').textContent=m==='in'?'Log in':'Create account';
+  $('#pw').autocomplete=m==='in'?'current-password':'new-password';
+  $('#err').textContent='';
+}
+$('#tabin').onclick=()=>setMode('in');$('#tabup').onclick=()=>setMode('up');
+$('#guest').onclick=()=>{store.del('ednovate.session');enterSite(null)};
+$('#lf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const err=m=>{$('#err').textContent=m};
+  const email=$('#email').value.trim().toLowerCase(),pw=$('#pw').value,name=$('#name').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email))return err('Enter a valid email address.');
+  if(pw.length<6)return err('Password needs at least 6 characters.');
+  const list=accounts();const h=await hash(pw);
+  if(mode==='up'){
+    if(!name)return err('Enter your name.');
+    if(list.some(a=>a.email===email))return err('An account with this email exists. Log in instead.');
+    const role=document.querySelector('input[name=role]:checked').value;
+    list.push({email,name,role,h});store.set('ednovate.accounts',JSON.stringify(list));
+    const s={email,name,role};store.set('ednovate.session',JSON.stringify(s));enterSite(s);
+  }else{
+    const a=list.find(x=>x.email===email);
+    if(!a)return err('No account found for this email. Sign up first.');
+    if(a.h!==h)return err('Incorrect password.');
+    const s={email:a.email,name:a.name,role:a.role};store.set('ednovate.session',JSON.stringify(s));enterSite(s);
+  }
+});
+$('#logout').onclick=()=>{store.del('ednovate.session');$('#lf').reset();setMode('in');show('login')};
+$('#replay').onclick=()=>{startIntro()};
+
+/* ---------- product: directory, booking, sessions, verification, calculator ---------- */
+const SUBJ=['Mathematics','Physics','Chemistry','Biology','English','Computer Science','Accountancy'];
+const KIND={tutor:'Verified tutor',senior:'Senior mentor',new:'New teacher · supervised first class'};
+const COL={tutor:'var(--amber)',senior:'var(--green)',new:'var(--violet)'};
+/* Sample profiles for the preview, not real people. */
+const ED=[
+ {id:1,n:'Riya Menon',k:'senior',c:'B.Tech CSE, BITS Pilani · 2nd year',s:['Mathematics','Physics'],lv:'JEE Main',m:['online','local'],city:'Pilani',p:300},
+ {id:2,n:'Aditya Rao',k:'senior',c:'MBBS, 3rd year · NEET qualifier',s:['Biology','Chemistry'],lv:'NEET',m:['online'],p:300},
+ {id:3,n:'Sana Qureshi',k:'tutor',c:'M.Sc. Chemistry · 7 years teaching',s:['Chemistry'],lv:'Class 11–12',m:['online','local'],city:'Jaipur',p:600},
+ {id:4,n:'Vikram Shekhawat',k:'tutor',c:'M.A. English · 10 years teaching',s:['English'],lv:'Class 6–10',m:['local','online'],city:'Kota',p:450},
+ {id:5,n:'Neha Joshi',k:'new',c:'B.Ed graduate · first-time teacher',s:['Mathematics'],lv:'Class 6–8',m:['online'],p:200},
+ {id:6,n:'Harsh Vardhan',k:'senior',c:'IIT student · JEE Advanced qualifier',s:['Physics','Mathematics'],lv:'JEE Advanced',m:['online'],p:300},
+ {id:7,n:'Pooja Iyer',k:'tutor',c:'B.Com, CA Inter · 5 years teaching',s:['Accountancy'],lv:'Class 11–12',m:['online','local'],city:'Jaipur',p:550},
+ {id:8,n:'Mohit Saini',k:'new',c:'M.Sc. Physics · first-time teacher',s:['Physics'],lv:'Class 9–10',m:['online','local'],city:'Pilani',p:250},
+ {id:9,n:'Ananya Das',k:'senior',c:'B.Sc. Biology Hons · NEET qualifier',s:['Biology'],lv:'NEET',m:['online'],p:300},
+ {id:10,n:'Rohan Bhatt',k:'tutor',c:'B.Tech · 6 years teaching',s:['Computer Science'],lv:'Class 9–12',m:['online'],p:500},
+ {id:11,n:'Kavya Nair',k:'senior',c:'B.Tech ECE, BITS Pilani · 1st year',s:['Mathematics','Computer Science'],lv:'Class 9–12',m:['online','local'],city:'Pilani',p:300},
+ {id:12,n:'Imran Khan',k:'new',c:'B.Ed graduate · first-time teacher',s:['English'],lv:'Class 6–10',m:['online'],p:200}
+];
+const F={k:'all',s:'all',m:'all',q:''};
+const rs=v=>'₹'+Number(v).toLocaleString('en-IN');
+const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+['#hsub','#fsub'].forEach(id=>SUBJ.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;$(id).appendChild(o)}));
+
+function renderEds(){
+  const q=F.q.toLowerCase();
+  const list=ED.filter(e=>(F.k==='all'||e.k===F.k)&&(F.s==='all'||e.s.includes(F.s))&&(F.m==='all'||e.m.includes(F.m))&&(!q||(e.n+' '+e.c).toLowerCase().includes(q)));
+  $('#count').textContent='Showing '+list.length+' of '+ED.length+' sample profiles';
+  const box=$('#eds');box.innerHTML='';
+  if(!list.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">No educators match these filters yet.<br><button class="btn" type="button" id="clr">Clear filters</button></div>';$('#clr').onclick=()=>{Object.assign(F,{k:'all',s:'all',m:'all',q:''});sync();renderEds()};return}
+  list.forEach(e=>{
+    const d=document.createElement('article');d.className='ed';
+    const where=e.m.map(x=>x==='local'?'Local · '+e.city:'Online').join(' · ');
+    d.innerHTML=`<div class="ed-top"><div class="av" style="background:${COL[e.k]}">${ini(e.n)}</div><div><span class="kind">${KIND[e.k]}</span><h3></h3></div></div>
+      <div class="cr"></div><div class="tags">${e.s.map(x=>`<span>${x}</span>`).join('')}<span>${e.lv}</span></div>
+      <div class="cr">${where}</div>
+      <div class="vb"><span>ID checked</span><span>Credentials</span><span>Demo class</span></div>
+      <div class="ed-foot"><div class="price"><b>${rs(e.p)}</b> <small>/ session</small></div><button class="btn" type="button">Book trial</button></div>`;
+    d.querySelector('h3').textContent=e.n;d.querySelectorAll('.cr')[0].textContent=e.c;
+    d.querySelector('button').onclick=()=>openBook(e);
+    box.appendChild(d);
+  });
+}
+function sync(){
+  document.querySelectorAll('#kindchips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===F.k));
+  $('#fsub').value=F.s;$('#fmode').value=F.m;$('#fq').value=F.q;
+}
+document.querySelectorAll('#kindchips button').forEach(b=>b.onclick=()=>{F.k=b.dataset.k;sync();renderEds()});
+$('#fsub').onchange=e=>{F.s=e.target.value;renderEds()};
+$('#fmode').onchange=e=>{F.m=e.target.value;renderEds()};
+$('#fq').oninput=e=>{F.q=e.target.value;renderEds()};
+function goFind(){$('#find').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+document.querySelectorAll('.path').forEach(b=>b.onclick=()=>{F.k=b.dataset.kind;sync();renderEds();goFind()});
+$('#hsearch').addEventListener('submit',e=>{e.preventDefault();F.s=$('#hsub').value;F.m=$('#hmode').value;sync();renderEds();goFind()});
+renderEds();
+
+/* booking */
+let cur=null,pickDay=null,pickTime=null;
+const TIMES=['4:00 PM','5:30 PM','7:00 PM','8:30 PM'];
+function chips(el,vals,get,set){
+  el.innerHTML='';vals.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.setAttribute('aria-pressed',get()===v);
+    b.onclick=()=>{set(v);[...el.children].forEach(c=>c.setAttribute('aria-pressed',c.textContent===v))};el.appendChild(b)});
+}
+function openBook(e){
+  cur=e;pickDay=null;pickTime=null;$('#merr').textContent='';
+  $('#mwho').textContent=e.n+' · '+e.s.join(', ');
+  $('#bp').textContent=rs(e.p);$('#bt').textContent=rs(e.p);
+  const days=[];for(let i=1;i<=4;i++){const d=new Date(Date.now()+i*864e5);days.push(d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}))}
+  chips($('#mdays'),days,()=>pickDay,v=>pickDay=v);chips($('#mtimes'),TIMES,()=>pickTime,v=>pickTime=v);
+  $('#scrim').hidden=false;$('#mgo').focus();
+}
+$('#mcancel').onclick=()=>{$('#scrim').hidden=true};
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')$('#scrim').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#scrim').hidden=true});
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2800)}
+const sessions=()=>{try{return JSON.parse(store.get('ednovate.sessions')||'[]')}catch(e){return []}};
+const saveS=l=>store.set('ednovate.sessions',JSON.stringify(l));
+$('#mgo').onclick=()=>{
+  if(!pickDay||!pickTime){$('#merr').textContent='Pick a day and a time.';return}
+  const l=sessions();l.unshift({id:Date.now(),eid:cur.id,day:pickDay,time:pickTime,price:cur.p,status:'escrow',rating:0});saveS(l);
+  $('#scrim').hidden=true;renderSessions();toast('Booked. '+rs(cur.p)+' is held in escrow.');$('#sessions').scrollIntoView({behavior:reduce?'auto':'smooth'});
+};
+function renderSessions(){
+  const l=sessions(),box=$('#slist');box.innerHTML='';
+  if(!l.length){box.innerHTML='<div class="empty">No sessions yet. Book a trial class and it will show up here with its escrow status.<br><button class="btn" type="button" id="gofind">Find educators</button></div>';$('#gofind').onclick=goFind;return}
+  l.forEach(s=>{
+    const e=ED.find(x=>x.id===s.eid);if(!e)return;
+    const r=document.createElement('div');r.className='srow';
+    r.innerHTML=`<div class="av" style="background:${COL[e.k]}">${ini(e.n)}</div><div class="info"><b></b><small>${s.day} · ${s.time} · ${e.s[0]}</small><br><span class="pill2 ${s.status==='escrow'?'esc':'done'}">${s.status==='escrow'?rs(s.price)+' held in escrow':'Paid out to educator'}</span></div><div class="act"></div>`;
+    r.querySelector('b').textContent=e.n;
+    const a=r.querySelector('.act');
+    if(s.status==='escrow'){const b=document.createElement('button');b.textContent='Mark class completed';b.onclick=()=>{s.status='done';saveS(l);renderSessions();toast('Class completed. Payment released.')};a.appendChild(b)}
+    else{
+      if(s.rating){a.innerHTML='<span class="stars" aria-label="Your rating">'+'★'.repeat(s.rating)+'☆'.repeat(5-s.rating)+'</span>'}
+      else{const w=document.createElement('span');w.className='stars';w.setAttribute('role','group');w.setAttribute('aria-label','Rate this class');
+        for(let i=1;i<=5;i++){const b=document.createElement('button');b.textContent='☆';b.setAttribute('aria-label',i+' star');b.onclick=()=>{s.rating=i;saveS(l);renderSessions();toast('Thanks for the review.')};w.appendChild(b)}a.appendChild(w)}
+    }
+    box.appendChild(r);
+  });
+}
+renderSessions();
+
+/* educator verification (demo) */
+const VS=[['Identity KYC','Government ID and live selfie'],['Credential audit','Degree, college ID or scorecard'],['Demo screening','Upload a recorded sample class'],['Minor-safety agreement','Masked contacts, escrow pay, 48-hour SLA']];
+const LBL=['Start','Submitted · tap to simulate approval'];
+let vst=[0,0,0,0];try{vst=JSON.parse(store.get('ednovate.verif')||'[0,0,0,0]')}catch(e){}
+function renderV(){
+  const box=$('#vsteps');box.innerHTML='';
+  VS.forEach((v,i)=>{
+    const r=document.createElement('div');r.className='vstep';r.dataset.s=vst[i];
+    r.innerHTML=`<span class="dot">${vst[i]===2?'✓':i+1}</span><div><b>${v[0]}</b><small>${vst[i]===2?'Verified':vst[i]===1?'In review':v[1]}</small></div><button type="button">${vst[i]===0?'Start':'Approve (demo)'}</button>`;
+    r.querySelector('button').onclick=()=>{vst[i]=Math.min(2,vst[i]+1);store.set('ednovate.verif',JSON.stringify(vst));renderV()};
+    box.appendChild(r);
+  });
+  const done=vst.filter(x=>x===2).length;
+  $('#vbar').style.width=done/4*100+'%';$('#vlive').hidden=done<4;
+}
+renderV();
+
+/* earnings calculator */
+function calc(){
+  const p=+$('#cp').value,s=+$('#cs').value;
+  $('#cpv').textContent=rs(p);$('#csv').textContent=s;
+  $('#r1').textContent=rs(Math.round(p*.85));$('#r2').textContent=rs(Math.round(p*.15));
+  $('#r3').textContent=rs(Math.round(p*.85*s*4.3));
+}
+$('#cp').oninput=calc;$('#cs').oninput=calc;calc();
+
+/* ---------- WebGL intro ---------- */
+let raf=0,introState=null;
+function finish(){
+  if(introState){cancelAnimationFrame(raf);introState.dispose&&introState.dispose();introState=null;}
+  afterIntro();
+}
+$('#skip').onclick=finish;$('#enter').onclick=finish;
+
+function startIntro(){
+  show('intro');
+  ['#c1','#c2','#c3','#ct'].forEach(s=>$(s).classList.remove('on'));
+  $('#bar').style.width='0';
+  if(reduce||typeof THREE==='undefined'){$('#ct').classList.add('on');return;}
+  const cv=$('#cv');let renderer;
+  try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});}catch(e){$('#ct').classList.add('on');return;}
+  const px=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(px);renderer.setClearColor(0x18163A,1);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(50,1,.1,100);
+  function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();cam.userData.narrow=w/h<1}
+  size();addEventListener('resize',size);
+
+  const NS=1500,NE=1500,NB=2600,ND=3200,N=NS+NE+NB+ND;
+  const scat=new Float32Array(N*3),tgt=new Float32Array(N*3),rnd=new Float32Array(N*4),col=new Float32Array(N*3),sz=new Float32Array(N),typ=new Float32Array(N);
+  const R=Math.random;
+  const amber=[.957,.725,.259],green=[.204,.827,.6],white=[.94,.93,.91];
+  function sph(r){const u=R()*2-1,t=R()*6.2832,s=Math.sqrt(1-u*u),k=r*Math.cbrt(R());return [k*s*Math.cos(t),k*u,k*s*Math.sin(t)]}
+  for(let i=0;i<N;i++){
+    const g=i<NS?0:i<NS+NE?1:i<NS+NE+NB?2:3;typ[i]=g;
+    for(let k=0;k<4;k++)rnd[i*4+k]=R();
+    let sc,tg=[0,0,0],c=white,s=1;
+    if(g===3){sc=sph(1);sc=[sc[0]*26,sc[1]*16,sc[2]*14-6];s=.35+R()*.6;c=R()<.15?amber:white;}
+    else{sc=sph(11);
+      if(g===0){const p=sph(1.3);tg=[p[0]-4.2,p[1],p[2]];c=amber;s=.9+R()*.8}
+      else if(g===1){const p=sph(1.3);tg=[p[0]+4.2,p[1],p[2]];c=green;s=.9+R()*.8}
+      else{const p=sph(1);tg=[p[0]*.35,p[1]*.35,p[2]*.35];c=white;s=.7+R()*.7}}
+    scat.set(sc,i*3);tgt.set(tg,i*3);col.set(c,i*3);sz[i]=s;
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(scat,3));
+  geo.setAttribute('aScatter',new THREE.BufferAttribute(scat,3));
+  geo.setAttribute('aTarget',new THREE.BufferAttribute(tgt,3));
+  geo.setAttribute('aRand',new THREE.BufferAttribute(rnd,4));
+  geo.setAttribute('aColor',new THREE.BufferAttribute(col,3));
+  geo.setAttribute('aSize',new THREE.BufferAttribute(sz,1));
+  geo.setAttribute('aType',new THREE.BufferAttribute(typ,1));
+  const mat=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{uTime:{value:0},uGather:{value:0},uBridge:{value:0},uPx:{value:px},uScale:{value:1}},
+    vertexShader:`
+      uniform float uTime,uGather,uBridge,uPx,uScale;
+      attribute vec3 aScatter,aTarget,aColor;attribute vec4 aRand;attribute float aSize,aType;
+      varying vec3 vC;varying float vA;
+      float ease(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+      void main(){
+        vec3 sw=vec3(sin(uTime*.6+aRand.x*6.28),cos(uTime*.5+aRand.y*6.28),sin(uTime*.4+aRand.z*6.28))*.25;
+        vec3 scat=aScatter+sw;vec3 p;vec3 col=aColor;float a=1.;
+        if(aType<1.5){
+          float g=ease(uGather*1.6-aRand.x*.6);
+          vec3 t=aTarget;t+=sw*.35*g;
+          p=mix(scat,t,g);a=.85;
+        }else if(aType<2.5){
+          float t=fract(aRand.x+uTime*.06*step(.01,uBridge));
+          float c=aRand.w;float h=c<.34?1.9:(c<.68?-1.2:0.);
+          vec3 q=vec3(mix(-3.,3.,t),h*sin(3.14159*t),0.)+aTarget*.9;
+          float b=ease(uBridge*1.7-aRand.y*.7);
+          p=mix(scat,q,b);
+          vec3 c1=mix(vec3(.957,.725,.259),vec3(.204,.827,.6),t);
+          col=mix(c1,vec3(.95,.4,.2),smoothstep(.3,.5,t)*smoothstep(.7,.5,t)*.8);
+          a=.15+.85*b;
+        }else{p=scat;a=.6;}
+        vec4 mv=modelViewMatrix*vec4(p,1.);
+        gl_PointSize=aSize*uPx*uScale*(70./-mv.z);
+        gl_Position=projectionMatrix*mv;vC=col;vA=a;
+      }`,
+    fragmentShader:`
+      varying vec3 vC;varying float vA;
+      void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float a=smoothstep(.5,0.,d);
+        gl_FragColor=vec4(vC*(.7+a),a*a*vA);}`
+  });
+  const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;scene.add(pts);
+
+  /* core glow + shockwave ring */
+  const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d');
+  const gr=gx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,200,150,1)');gr.addColorStop(.25,'rgba(224,90,43,.9)');gr.addColorStop(1,'rgba(224,90,43,0)');
+  gx.fillStyle=gr;gx.fillRect(0,0,128,128);
+  const core=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  core.scale.set(0,0,1);scene.add(core);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.95,1,96),new THREE.MeshBasicMaterial({color:0xFF8A5C,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  scene.add(ring);
+
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  const caps=[['#c1',.4,3.4],['#c2',3.7,6.4],['#c3',6.7,9.8]];
+  const T_TITLE=10.2,T_AUTO=18;
+  const t0=performance.now();let enterShown=false;
+  function frame(){
+    const t=(performance.now()-t0)/1000;
+    mat.uniforms.uTime.value=t;
+    mat.uniforms.uGather.value=Math.min(1,Math.max(0,(t-2.8)/3.4));
+    mat.uniforms.uBridge.value=Math.min(1,Math.max(0,(t-6.4)/3.4));
+    mat.uniforms.uScale.value=cam.userData.narrow?.75:1;
+    const k=ease(t/16),nar=cam.userData.narrow?1.7:1;
+    cam.position.set(Math.sin(t*.18)*1.6,.5+Math.sin(t*.12)*.4,(16-k*3.5)*nar);
+    cam.lookAt(0,.2+ease((t-9.6)/1.6)*(cam.userData.narrow?4.2:2.6),0);
+    pts.rotation.y=Math.sin(t*.15)*.12;
+    const cs=ease((t-6.9)/1.2)*(2.6+.35*Math.sin(t*3));core.scale.set(cs,cs,1);
+    const rt=(t-6.9)/2;ring.material.opacity=rt>0&&rt<1?(1-rt)*.9:0;const rs=.5+Math.max(0,rt)*8;ring.scale.set(rs,rs,1);ring.lookAt(cam.position);
+    caps.forEach(([s,a,b])=>$(s).classList.toggle('on',t>=a&&t<b));
+    if(t>=T_TITLE&&!enterShown){enterShown=true;$('#ct').classList.add('on')}
+    $('#bar').style.width=Math.min(100,t/T_AUTO*100)+'%';
+    renderer.render(scene,cam);
+    if(t>=T_AUTO){finish();return}
+    raf=requestAnimationFrame(frame);
+  }
+  introState={dispose(){removeEventListener('resize',size);geo.dispose();mat.dispose();renderer.dispose();}};
+  raf=requestAnimationFrame(frame);
+}
+
+startIntro();
+})();
+</script>
+
+</body></html>
